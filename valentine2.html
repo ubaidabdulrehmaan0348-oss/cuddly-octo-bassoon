@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Be My Valentine</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(120deg, #ffdde1, #ee9ca7);
+      text-align: center;
+      overflow-x: hidden;
+    }
+
+    .card {
+      padding: 20px;
+      max-width: 500px;
+      margin: auto;
+    }
+
+    h1 {
+      color: white;
+      font-size: 2rem;
+    }
+
+    .art {
+      width: 80%;
+      max-width: 320px;
+      margin: 0 auto 20px;
+      display: block;
+    }
+
+    .buttons {
+      margin-top: 20px;
+      position: relative;
+      height: 140px;
+    }
+
+    button {
+      padding: 12px 26px;
+      font-size: 18px;
+      border-radius: 25px;
+      border: none;
+      cursor: pointer;
+      position: absolute;
+      transition: 0.2s;
+    }
+
+    #yesBtn {
+      background: #ff4b5c;
+      color: white;
+      left: 20%;
+    }
+
+    #noBtn {
+      background: #444;
+      color: white;
+      left: 55%;
+    }
+
+    .hint {
+      margin-top: 16px;
+      color: white;
+    }
+
+    .result {
+      display: none;
+      color: white;
+      font-size: 1.8rem;
+      margin-top: 20px;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      button {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <main class="card">
+
+    <svg class="art" viewBox="0 0 300 300">
+      <rect x="147" y="160" width="6" height="90" fill="green" />
+      <circle cx="150" cy="140" r="20" fill="yellow" />
+      <circle cx="150" cy="95" r="25" fill="#ff4b5c" />
+      <circle cx="150" cy="185" r="25" fill="#ff4b5c" />
+      <circle cx="105" cy="140" r="25" fill="#ff4b5c" />
+      <circle cx="195" cy="140" r="25" fill="#ff4b5c" />
+      <circle cx="185" cy="100" r="25" fill="#ff4b5c" />
+      <circle cx="115" cy="100" r="25" fill="#ff4b5c" />
+      <circle cx="185" cy="180" r="25" fill="#ff4b5c" />
+      <circle cx="115" cy="180" r="25" fill="#ff4b5c" />
+    </svg>
+
+    <!-- NAME UPDATED -->
+    <h1>Unknown, will you be my valentine? ❤️</h1>
+
+    <div class="buttons" id="zone">
+      <button id="yesBtn">Yes 🥰</button>
+      <button id="noBtn">No 🥱</button>
+    </div>
+
+    <div class="hint" id="hint">Made with heart</div>
+
+    <section class="result" id="result">
+      <h2>YAY! 🎉</h2>
+      <p>You made my day 😍</p>
+    </section>
+
+  </main>
+
+  <script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const zone = document.getElementById("zone");
+    const result = document.getElementById("result");
+    const hint = document.getElementById("hint");
+
+    const noMessages = [
+      "No", "Try again", "Please try again", "Nope",
+      "Rejected", "Access denied", "Almost there 😏",
+      "Give it another chance", "Keep trying"
+    ];
+
+    let msgIndex = 0;
+
+    function moveNoButton() {
+      const zoneRect = zone.getBoundingClientRect();
+      const maxX = zoneRect.width - noBtn.offsetWidth;
+      const maxY = zoneRect.height - noBtn.offsetHeight;
+      noBtn.style.left = Math.random() * maxX + "px";
+      noBtn.style.top = Math.random() * maxY + "px";
+      noBtn.textContent = noMessages[msgIndex % noMessages.length];
+      msgIndex++;
+    }
+
+    noBtn.addEventListener("mouseover", moveNoButton);
+    noBtn.addEventListener("click", e => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    yesBtn.addEventListener("click", () => {
+      zone.style.display = "none";
+      hint.style.display = "none";
+      result.style.display = "block";
+      startConfetti();
+    });
+
+    const canvas = document.getElementById("confettiCanvas");
+    const ctx = canvas.getContext("2d");
+    let confetti = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function startConfetti() {
+      for (let i = 0; i < 150; i++) {
+        confetti.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 6 + 4,
+          color: `hsl(${Math.random() * 360},100%,50%)`
+        });
+      }
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confetti.forEach(c => {
+        ctx.fillStyle = c.color;
+        ctx.fillRect(c.x, c.y, c.r, c.r);
+        c.y += 3;
+        if (c.y > canvas.height) {
+          c.y = -10;
+          c.x = Math.random() * canvas.width;
+        }
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+  </script>
+
+</body>
+</html>
